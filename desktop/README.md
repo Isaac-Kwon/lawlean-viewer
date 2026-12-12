@@ -13,7 +13,8 @@ The app contains the UI only. It does not bundle Python, the daemon or any analy
 - The daemon command is `LAWLEAN_DAEMON_CMD` (JSON array), else `lawleand` in the workspace's `lawlean/.venv` or
   `.venv`, else on `PATH`. A macOS app started from Finder has a short `PATH`, so use a venv there.
 
-Until the workspace has adopted runs, the app says there is no data yet.
+Until the workspace has adopted runs, the app says there is no data yet. Statistics, analyses and text search
+need the query catalog: run `lawlean-cli index build` in the workspace (the app cannot build it).
 
 ## Unsigned builds
 
