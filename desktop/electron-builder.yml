@@ -4,6 +4,7 @@ appId: dev.isaack.lawlean
 productName: Lawlean
 directories:
   output: dist
+  buildResources: build   # build/icon.png (1024 px): app and installer icon
 files:
   - src/**
   - renderer/**
