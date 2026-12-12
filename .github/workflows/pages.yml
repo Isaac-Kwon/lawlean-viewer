@@ -27,6 +27,15 @@ jobs:
       - run: npm ci
       - run: npm run check
       - run: npm test
+      # The last commit of lawlean-data, shown at the top of the page. Without it the page names the code commit.
+      - name: Note the data version
+        continue-on-error: true
+        run: |
+          git clone --depth 1 --filter=blob:none --no-checkout "https://github.com/${{ github.repository_owner }}/lawlean-data.git" "$RUNNER_TEMP/data"
+          git -C "$RUNNER_TEMP/data" show HEAD:export.json > "$RUNNER_TEMP/export.json"
+          echo "LAWLEAN_DATA_COMMIT=$(git -C "$RUNNER_TEMP/data" log -1 --format=%H)" >> "$GITHUB_ENV"
+          echo "LAWLEAN_DATA_COMMIT_TIME=$(git -C "$RUNNER_TEMP/data" log -1 --format=%cI)" >> "$GITHUB_ENV"
+          echo "LAWLEAN_DATA_KEY=$(jq -c '[.source_runs, .counts]' "$RUNNER_TEMP/export.json")" >> "$GITHUB_ENV"
       # No data is built in: the page reads ../lawlean-data/ at run time and says so while there is none.
       - run: npm run build
         env:
