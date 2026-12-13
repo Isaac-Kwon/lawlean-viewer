@@ -3,6 +3,12 @@
 Electron shell around this viewer (Windows, macOS, Linux). It attaches to the workspace's `lawleand` daemon, or
 starts one detached, and serves the UI from `app://lawlean`. Closing the window never stops a job.
 
+## Starting it
+
+`lawlean-gui` (installed with the lawlean Python package) finds the workspace's `lawleand` daemon or starts one detached, then opens this app. Closing the window never stops a job. It looks for the app in this order: `--shell` or `LAWLEAN_GUI_BIN`, a packaged build in `desktop/dist/<os>-unpacked` of a viewer checkout (`--viewer`, `LAWLEAN_VIEWER`, `[gui] viewer` in `lawlean.toml`, else `<workspace>/lawlean-viewer`), an installed copy, then the development build here (`npm ci`, `npm run build:ui`). `lawlean-gui --check` prints what it would use.
+
+`npm run real` drives the shell against a real daemon (start a job, close the window, reopen, pause, resume, cancel, logs); see the variables at the top of `scripts/real-daemon.mjs`.
+
 ## What must be installed
 
 The app contains the UI only. It does not bundle Python, the daemon or any analysis results.
