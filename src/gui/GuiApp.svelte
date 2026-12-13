@@ -144,7 +144,7 @@
     { id: "run.log", title: "Show Job Log", menu: "Run", keys: "Mod+Alt+G", run: () => { if (jobs.list[0] && !ui.logJob) ui.logJob = jobs.list[0].job_id; ui.panel = "log"; } },
     { id: "run.panel", title: "Show Jobs Panel", menu: "Run", run: () => showPanel("jobs") },
     { id: "run.review", title: "Show Review Candidates Panel", menu: "Run", run: () => showPanel("review") },
-    { id: "help.site", title: "Project Site", menu: "Help", run: () => external("https://lawlean.isaack.dev") },
+    { id: "help.site", title: "Project Site", menu: "Help", run: () => external("https://isaack.dev/lawlean-website/") },
     { id: "help.source", title: "Source Code on GitHub", menu: "Help", run: () => external("https://github.com/Isaac-Kwon/lawlean") },
   ];
   function onkeydown(e: KeyboardEvent) {
