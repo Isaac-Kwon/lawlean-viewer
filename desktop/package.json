@@ -11,7 +11,8 @@
     "start": "electron .",
     "package": "electron-builder --publish never",
     "test": "node --test test/daemon.test.js test/routing.test.js",
-    "smoke": "node scripts/smoke.mjs"
+    "smoke": "node scripts/smoke.mjs",
+    "real": "node scripts/real-daemon.mjs"
   },
   "devDependencies": {
     "electron": "^45.7.0",
