@@ -1,5 +1,9 @@
 name: Pages
 
+# Builds the public web viewer from the lawlean commit named in .github/lawlean.ref (viewer source: app/web and the
+# shared data layer app/data in lawlean) and deploys it with GitHub Pages. lawlean never pushes here.
+# To change the viewer: bump the pin (scripts/bump_pin.py), commit, push.
+
 on:
   push:
     branches: [main]
@@ -15,25 +19,57 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
+      - name: Read the lawlean pin
+        id: pin
+        run: |
+          ref="$(tr -d '[:space:]' < .github/lawlean.ref)"
+          if ! printf '%s' "$ref" | grep -Eq '^[0-9a-f]{40}$'; then
+            echo "::error::.github/lawlean.ref must hold a full 40-character commit sha"
+            exit 1
+          fi
+          echo "ref=$ref" >> "$GITHUB_OUTPUT"
+      - name: Check out lawlean at the pin
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: Isaac-Kwon/lawlean
+          ref: ${{ steps.pin.outputs.ref }}
+          path: lawlean
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
           cache: npm
-      - run: npm ci
-      - run: npm run check
-      - run: npm test
+          cache-dependency-path: lawlean/app/package-lock.json
+      - name: Install (npm workspaces app/data and app/web)
+        working-directory: lawlean/app
+        run: npm ci
+      - name: Type checks
+        working-directory: lawlean/app
+        run: npm run check
+      - name: Unit tests
+        working-directory: lawlean/app
+        run: npm test
+      - name: Browser tests
+        working-directory: lawlean/app
+        run: |
+          npx playwright install --with-deps chromium
+          npm run e2e
       # No data is built in: the page reads ../lawlean-data/ at run time and says so while there is none.
-      - run: npm run build
+      - name: Build for /lawlean-viewer/
+        working-directory: lawlean/app
+        run: npm run build
         env:
           BASE_PATH: /lawlean-viewer/
+      - name: Record the pin in the log
+        run: echo "Built lawlean ${{ steps.pin.outputs.ref }}" >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
-          path: dist
+          path: lawlean/app/web/dist
 
   deploy:
     if: github.ref == 'refs/heads/main'
