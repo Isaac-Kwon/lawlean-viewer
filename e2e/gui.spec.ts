@@ -118,3 +118,79 @@ test("screenshots of the main screens", async ({ page }, info) => {
   }
   void info;
 });
+
+// ---- V15: every shared view in the workbench look, in three themes -----------------------------------------------------
+type Low = { sel: string; text: string; ratio: number };
+/** Contrast of every text-bearing element in the open pane against its effective background (alpha ignored). */
+async function lowContrast(page: import("@playwright/test").Page): Promise<Low[]> {
+  return page.evaluate(() => {
+    const rgb = (c: string) => (c.match(/[\d.]+/g) ?? []).slice(0, 4).map(Number) as number[];
+    const lum = (v: number[]) => v.slice(0, 3).map((x) => x / 255).map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4))
+      .reduce((s, c, i) => s + c * [0.2126, 0.7152, 0.0722][i]!, 0);
+    const bgOf = (el: Element | null): number[] => {
+      for (; el; el = el.parentElement) {
+        const c = rgb(getComputedStyle(el).backgroundColor);
+        if (c.length >= 3 && (c[3] ?? 1) > 0.5) return c;
+      }
+      return [0, 0, 0];
+    };
+    const out: Low[] = [];
+    for (const el of document.querySelectorAll(".pane *")) {
+      if (![...el.childNodes].some((n) => n.nodeType === 3 && n.textContent!.trim())) continue;
+      const cs = getComputedStyle(el);
+      if (cs.visibility === "hidden" || cs.display === "none" || cs.opacity === "0" || (el as HTMLElement).offsetParent === null) continue;
+      if ((el as HTMLButtonElement).disabled) continue;
+      const [a, b] = [lum(rgb(cs.color)), lum(bgOf(el))].sort((x, y) => y - x);
+      const ratio = (a! + 0.05) / (b! + 0.05);
+      if (ratio < 4.5) out.push({ sel: `${el.tagName.toLowerCase()}.${(el.getAttribute("class") ?? "").split(" ")[0]}`, text: el.textContent!.trim().slice(0, 30), ratio: Math.round(ratio * 100) / 100 });
+    }
+    return out;
+  });
+}
+
+test("every view in dark, light and high contrast: text stays readable; screenshots with GUI_SHOTS", async ({ page, problems }) => {
+  test.setTimeout(240_000);
+  const dir = process.env.GUI_SHOTS;
+  if (dir) mkdirSync(dir, { recursive: true });
+  const views: [string, string, string?][] = [
+    ["home", "#/"], ["law", "#/law/L011357"], ["article", "#/u/L011357.A15"], ["search", "#/search/개인정보"],
+    ["words", "#/words"], ["stats", "#/stats"], ["analysis", "#/analysis"], ["analysis-conflicts", "#/analysis/conflicts"],
+    ["analysis-run", "#/analysis/run"], ["precedents", "#/precedents"], ["jobs", "#/jobs"],
+  ];
+  const low: string[] = [];
+  const shoot = async (theme: string, name: string) => {
+    await page.waitForTimeout(500);
+    for (const l of await lowContrast(page)) low.push(`${theme}/${name}: ${l.sel} "${l.text}" ${l.ratio}`);
+    if (dir) await page.screenshot({ path: `${dir}/view-${name}-${theme}.png` });
+  };
+  for (const theme of ["dark", "light", "hc"]) {
+    await page.goto(`${GUI}/#/`);
+    await page.evaluate((th) => (document.documentElement.dataset.guiTheme = th), theme);
+    for (const [name, hash] of views) {
+      await page.evaluate((h) => (location.hash = h), hash);
+      await shoot(theme, name);
+    }
+    // Article sub-views (the tab strip beside the text) and the text marks.
+    await page.evaluate(() => (location.hash = "#/u/L011357.A15"));
+    await page.locator(".pane .tabs").first().waitFor();
+    const tabs = page.locator(".pane .tabs > button");
+    for (let i = 0; i < (await tabs.count()); i++) {
+      await tabs.nth(i).click();
+      await shoot(theme, `article-tab${i}-${(await tabs.nth(i).textContent())!.trim().toLowerCase().replace(/\W+/g, "-")}`);
+    }
+    for (const m of ["Underline", "Labels"]) {
+      const b = page.locator(".pane .seg > button", { hasText: m }).first();
+      if (await b.count()) { await b.click(); await shoot(theme, `article-marks-${m.toLowerCase()}`); }
+    }
+    for (const [name, selector] of [["conflict", "a[href*='#/conflict/']"], ["pair", "a[href*='#/pair/']"], ["precedent", "a[href*='#/precedents/']"], ["word", "a[href*='#/words/']"]] as const) {
+      const start = name === "precedent" ? "#/precedents" : name === "word" ? "#/words" : "#/analysis/conflicts";
+      await page.evaluate((h) => (location.hash = h), start);
+      await page.waitForTimeout(500);
+      const link = page.locator(`.pane ${selector}`).first();
+      if (await link.count()) { await link.click(); await shoot(theme, name); }
+    }
+  }
+  // The fixtures lack optional run files; the browser reports each miss as a console error.
+  problems.splice(0, problems.length, ...problems.filter((p) => !p.startsWith("Failed to load resource")));
+  expect([...new Set(low)]).toEqual([]);
+});

@@ -1,61 +1,4 @@
-/*
- * Desktop window only (loaded by the gui build; the web viewer never sees it): its own tokens and workbench chrome.
- * Same custom-property names as styles/tokens.css, so the shared views follow the theme, plus --g-* for the chrome.
- * Themes: dark, light, hc (high contrast). Selected by <html data-gui-theme>. test/gui-tokens.test.ts checks contrast.
- */
-:root[data-shell="gui"] {
-  --font: "Segoe UI", system-ui, -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
-  --mono: "Cascadia Mono", Consolas, ui-monospace, "D2Coding", "Noto Sans Mono CJK KR", monospace;
-  --fs: 13px; --fs-sm: 11.5px; --fs-lg: 14px; --fs-xl: 17px;
-  --fs-read: 14px; --lh-read: 1.7; --measure: 44rem;
-  --control-h: 24px; --radius: 2px; --radius-lg: 3px;
-  --sp-1: 3px; --sp-2: 6px; --sp-3: 9px; --sp-4: 12px; --sp-6: 18px;
-}
-:root[data-shell="gui"][data-gui-theme="dark"] {
-  color-scheme: dark;
-  --bg: #1e1e1e; --surface: #252526; --bar: #323233; --bar-text: #cccccc; --border: #3c3c3c;
-  --text: #d4d4d4; --muted: #a3a3a3; --accent: #58a6ff; --accent-on: #0a0a0a;
-  --mark: #3b3410; --slot: #243b55; --deleg: #d7a0d2; --warn: #e2b060; --danger: #f48771;
-  --syn-kw: #c586c0; --syn-comment: #84b077; --syn-str: #ce9178; --syn-num: #b5cea8;
-  --g-activity: #2c2c2c; --g-activity-on: #ffffff; --g-activity-off: #a9a9a9; --g-tab-off: #2d2d2d; --g-hover: #2a2d2e;
-  --g-select: #04395e; --g-select-text: #ffffff; --g-status: #0b5cad; --g-status-text: #ffffff; --g-status-warn: #8a5a00;
-}
-:root[data-shell="gui"][data-gui-theme="light"] {
-  color-scheme: light;
-  --bg: #ffffff; --surface: #f3f3f3; --bar: #dddddd; --bar-text: #2b2b2b; --border: #cfcfcf;
-  --text: #1f1f1f; --muted: #595959; --accent: #005fb8; --accent-on: #ffffff;
-  --mark: #fff0a8; --slot: #dbe9fb; --deleg: #7a3a9a; --warn: #7d4a00; --danger: #b01e1e;
-  --syn-kw: #8a2da0; --syn-comment: #3c6e2d; --syn-str: #8a3d00; --syn-num: #0b5a9e;
-  --g-activity: #2c2c2c; --g-activity-on: #ffffff; --g-activity-off: #b8b8b8; --g-tab-off: #ececec; --g-hover: #e8e8e8;
-  --g-select: #d6e6f7; --g-select-text: #1f1f1f; --g-status: #0b5cad; --g-status-text: #ffffff; --g-status-warn: #8a5a00;
-}
-:root[data-shell="gui"][data-gui-theme="hc"] {
-  color-scheme: dark;
-  --bg: #000000; --surface: #000000; --bar: #000000; --bar-text: #ffffff; --border: #6fc3df;
-  --text: #ffffff; --muted: #e0e0e0; --accent: #6fc3df; --accent-on: #000000;
-  --mark: #4a3b00; --slot: #00304f; --deleg: #f0b0f0; --warn: #ffd060; --danger: #ff9a8a;
-  --syn-kw: #f0a0f0; --syn-comment: #a8d8a0; --syn-str: #f4b090; --syn-num: #d0f0b8;
-  --g-activity: #000000; --g-activity-on: #ffffff; --g-activity-off: #d0d0d0; --g-tab-off: #000000; --g-hover: #1a1a1a;
-  --g-select: #003a63; --g-select-text: #ffffff; --g-status: #000000; --g-status-text: #ffffff; --g-status-warn: #5c4a00;
-}
-
-/* ---- shared views inside the workbench: denser, no page measure ---- */
-:root[data-shell="gui"] body { font-size: var(--fs); line-height: 1.5; overflow: hidden; }
-:root[data-shell="gui"] h1 { font-size: var(--fs-xl); font-weight: 600; margin: var(--sp-2) 0; }
-:root[data-shell="gui"] h2 { font-size: var(--fs-lg); font-weight: 600; margin: var(--sp-4) 0 var(--sp-2); }
-:root[data-shell="gui"] .page { max-width: none; padding: var(--sp-3) var(--sp-4); margin: 0; }
-:root[data-shell="gui"] .columns { grid-template-columns: 240px minmax(0, 1fr) minmax(260px, 32%); }
-:root[data-shell="gui"] .columns.two { grid-template-columns: 240px minmax(0, 1fr); }
-:root[data-shell="gui"] .columns > section { padding: var(--sp-3) var(--sp-4); }
-:root[data-shell="gui"] .columns > section > * { max-width: none; }
-:root[data-shell="gui"] th, :root[data-shell="gui"] td { padding: 2px var(--sp-2); }
-:root[data-shell="gui"] button, :root[data-shell="gui"] input, :root[data-shell="gui"] select { background: var(--surface); }
-:root[data-shell="gui"] button:hover:not(:disabled) { background: var(--g-hover); }
-:root[data-shell="gui"] code, :root[data-shell="gui"] pre { font-size: 12px; }
-:root[data-shell="gui"] .tabs > button { padding: 2px var(--sp-2); }
-:root[data-shell="gui"] .seg > button, :root[data-shell="gui"] .tabs > button { font-size: var(--fs); }
-:root[data-shell="gui"] dialog { background: var(--bg); color: var(--text); border: 1px solid var(--border); }
-
+/* Workbench chrome (desktop window only). Tokens: styles/tokens.css, base elements and views: styles/ui.css. */
 /* ---- workbench ---- */
 .shell { display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; height: 100%; min-height: 0; }
 .titlebar { display: flex; align-items: stretch; background: var(--bar); color: var(--bar-text); min-height: 28px; border-bottom: 1px solid var(--border); }
@@ -136,7 +79,7 @@
 .dropdown button:hover:not(:disabled), .dropdown button:focus-visible { background: var(--g-select); color: var(--g-select-text); }
 .dropdown .keys { color: var(--muted); font-size: var(--fs-sm); }
 .dropdown button:hover .keys { color: var(--g-select-text); }
-.title { flex: 1; text-align: center; align-self: center; color: var(--muted); font-size: var(--fs-sm); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 var(--sp-3); }
+.titlebar .title { flex: 1; text-align: center; align-self: center; color: var(--muted); font-size: var(--fs-sm); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 var(--sp-3); }
 .palette { position: fixed; inset: 0; z-index: 40; display: flex; justify-content: center; align-items: flex-start; padding-top: 12vh; background: rgb(0 0 0 / 0.25); }
 .palette .box { width: min(620px, 92vw); background: var(--surface); border: 1px solid var(--border); box-shadow: 0 6px 22px rgb(0 0 0 / 0.5); display: flex; flex-direction: column; max-height: 60vh; }
 .palette input { margin: var(--sp-2); font-size: var(--fs-lg); min-height: 28px; background: var(--bg); }
@@ -157,18 +100,3 @@
 :root[data-shell="gui"] .dropdown button:hover:not(:disabled) { background: var(--g-select); }
 :root[data-shell="gui"] .titlebar .plain[aria-pressed="true"] { background: var(--g-select); }
 :root[data-shell="gui"] .activity button:hover:not(:disabled) { background: transparent; }
-
-/* A pane is narrower than the window: stack the structure tree, text and side panels by the pane's own width. */
-.pane { container-type: inline-size; }
-@container (max-width: 900px) {
-  .pane .columns, .pane .columns.two { display: flex; flex-direction: column; height: auto; }
-  .pane .columns > * { overflow: visible; }
-  .pane .columns > nav { order: 2; max-height: 40vh; overflow: auto; border-right: 0; border-top: 1px solid var(--border); }
-  .pane .columns > aside { order: 1; border-left: 0; border-top: 1px solid var(--border); }
-}
-:root[data-shell="gui"] .pane button[aria-pressed="true"], :root[data-shell="gui"] .pane button[aria-pressed="true"]:hover:not(:disabled) {
-  background: var(--accent); border-color: var(--accent); color: var(--accent-on);
-}
-:root[data-shell="gui"] .pane .tabs > button[aria-pressed="true"], :root[data-shell="gui"] .pane .tabs > button[aria-pressed="true"]:hover:not(:disabled) {
-  background: none; color: var(--text); border-color: transparent; border-bottom-color: var(--accent);
-}

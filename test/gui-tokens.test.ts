@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { GUI_THEMES } from "../src/gui/theme";
 
-const css = readFileSync(new URL("../src/gui/gui.css", import.meta.url), "utf8");
+const css = readFileSync(new URL("../src/gui/styles/tokens.css", import.meta.url), "utf8");
 function block(theme: string): Record<string, string> {
   const selector = `:root[data-shell="gui"][data-gui-theme="${theme}"] {`;
   const start = css.indexOf(selector);
