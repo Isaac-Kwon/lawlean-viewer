@@ -3,9 +3,25 @@
  * Same custom-property names as the web tokens, so the shared components follow the theme, plus --g-* for the chrome.
  * Themes: dark, light, hc (high contrast). Selected by <html data-gui-theme>. test/gui-tokens.test.ts checks contrast.
  */
+/*
+ * Bundled fonts (no system fonts, no CDN): the files come from the npm packages pretendard and d2coding and are
+ * emitted into the build, so the window looks the same on every machine. Licences: THIRD_PARTY_NOTICES.md.
+ * Pretendard: UI text, all of Hangul. D2Coding: code, Lean, sym; it also covers the logic and math symbols that
+ * Pretendard lacks, so it is the second entry of the UI stack.
+ */
+@font-face {
+  font-family: "Pretendard Variable";
+  font-style: normal; font-weight: 45 920; font-display: block;
+  src: url("../../../node_modules/pretendard/dist/web/variable/woff2/PretendardVariable.woff2") format("woff2-variations");
+}
+@font-face {
+  font-family: "D2Coding";
+  font-style: normal; font-weight: 400; font-display: block;
+  src: url("../../../node_modules/d2coding/fonts/d2coding-full.woff2") format("woff2");
+}
 :root[data-shell="gui"] {
-  --font: "Segoe UI", system-ui, -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
-  --mono: "Cascadia Mono", Consolas, ui-monospace, "D2Coding", "Noto Sans Mono CJK KR", monospace;
+  --font: "Pretendard Variable", "D2Coding", sans-serif;
+  --mono: "D2Coding", "Pretendard Variable", monospace;
   --fs: 13px; --fs-sm: 11.5px; --fs-lg: 14px; --fs-xl: 17px;
   --fs-read: 13px; --lh-read: 1.65; --measure: none; --hang: 1.6em;
   --control-h: 24px; --radius: 2px; --radius-lg: 3px;

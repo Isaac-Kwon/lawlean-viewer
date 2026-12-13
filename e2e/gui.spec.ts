@@ -100,6 +100,28 @@ test("links in a pane navigate that tab, Ctrl-click opens beside, Back returns",
   problems.splice(0, problems.length, ...problems.filter((p) => !p.startsWith("Failed to load resource")));
 });
 
+// ---- V16: bundled fonts ------------------------------------------------------------------------------------------------
+test("the bundled fonts load from the app bundle and cover Hangul and the Lean symbols", async ({ page }) => {
+  const fontRequests: string[] = [];
+  page.on("request", (r) => { if (/\.woff2?(\?|$)/.test(r.url())) fontRequests.push(r.url()); });
+  await page.goto(`${GUI}/#/u/L011357.A15`);
+  await page.evaluate(() => Promise.all([
+    document.fonts.load('13px "Pretendard Variable"', "개인정보 보호법"),
+    document.fonts.load('12px "D2Coding"', "∀ x, ⟨a, b⟩ ≤ ℕ"),
+  ]));
+  const loaded = await page.evaluate(() => [...document.fonts].filter((f) => f.status === "loaded").map((f) => f.family.replace(/"/g, "")));
+  expect(loaded).toEqual(expect.arrayContaining(["Pretendard Variable", "D2Coding"]));
+  const stacks = await page.evaluate(() => {
+    const f = (el: Element) => getComputedStyle(el).fontFamily;
+    const code = document.createElement("code"); document.body.append(code);
+    const out = { body: f(document.body), code: f(code) }; code.remove(); return out;
+  });
+  expect(stacks.body).toMatch(/^"?Pretendard Variable"?/);
+  expect(stacks.code).toMatch(/^"?D2Coding"?/);
+  expect(fontRequests.length).toBeGreaterThan(0);
+  expect(fontRequests.every((u) => u.startsWith(GUI + "/"))).toBe(true);
+});
+
 test("screenshots of the main screens", async ({ page }, info) => {
   const dir = process.env.GUI_SHOTS;
   test.skip(!dir, "set GUI_SHOTS to a folder");
